@@ -1,0 +1,75 @@
+      
+create table departments(
+    deptID int primary key, 
+    deptname varchar(20),
+    managerID int(20),
+    managername varchar(20)
+);
+
+create table employees(
+    empID int primary key, 
+    empname varchar(20), 
+    deptID int(20),
+    salary int(20),
+    foreign key (deptID) references departments(deptID)
+); 
+
+create table projects (
+    projectID int primary key, 
+    projectname varchar(20),
+    deptID int,
+    foreign key (deptID) references departments(deptID)
+);
+
+create table assignments (
+    assignID int primary key, 
+    empID int, 
+    projectID int, 
+    hoursworked int,
+    foreign key (empID) references employees(empID),
+    foreign key (projectID) references projects(projectID)
+);
+
+INSERT INTO Departments (DeptID, DeptName, ManagerID, managername) VALUES
+(1, 'HR', NULL,Null),        -- No manager assigned
+(2, 'IT', 1,'jhon'),
+(3, 'Finance', 2,'snow');
+
+
+INSERT INTO employees (EmpID, EmpName, DeptID, Salary) VALUES
+(1, 'Alice', 2, 60000),
+(2, 'Bob', 3, 55000),
+(3, 'Charlie', 1, 50000),
+(4, 'David', 2, 70000),
+(5, 'Eva', 3, 65000);
+
+INSERT INTO projects (ProjectID, ProjectName, DeptID) VALUES
+(101, 'Website Upgrade', 2),
+(102, 'Payroll System', 3),
+(103, 'Recruitment Drive', 1),
+(104, 'Data Migration', 2); 
+
+INSERT INTO Assignments (AssignID, EmpID, ProjectID, HoursWorked) VALUES
+(1, 1, 101, 20),   -- Alice on Website Upgrade
+(2, 2, 102, 15),   -- Bob on Payroll System
+(3, 3, 103, 10),   -- Charlie on Recruitment Drive
+(4, 1, 102, 12),   -- Alice also on Payroll system
+(5, 4, 101, 25),   -- David on Website Upgrade
+(6, 4, 103, 18); 
+
+select employees.empname, projects.projectname from employees join  Assignments on assignments.empID = employees.empID join projects on projects.projectID = assignments.projectID;
+select employees.empname from employees left join assignments on employees.empID = assignments.empID where assignments.AssignID is Null;
+select deptname, group_concat(empname), count(empname) from employees join departments on departments.deptID = employees.deptID GROUP BY deptname having count(empname) >1;
+select projectname from projects left join assignments on assignments.projectID = projects.projectID  where assignments.assignID is Null;
+select employees.empname, SUM(hoursworked) as total_hrs from employees join assignments on assignments.empID = employees.empID GROUP BY employees.empname ;
+select deptname , sum(salary) as total_salary from employees join departments on departments. deptID = employees. deptID GROUP BY deptname;
+select managername , group_concat(empname separator ',') as ename from departments right join employees on employees.deptID = departments.deptID GROUP BY managername;
+select managername, group_concat(projectname separator ',') as p_total from departments join projects on projects.deptID = departments.deptID GROUP BY managername; 
+select employees.empID, empname, sum(hoursworked) as t_hts from employees join assignments on assignments.empID = employees.empID GROUP BY empID, empname having sum(assignments.hoursworked)>20;
+
+
+drop table assignments;
+drop table projects;
+drop table employees;
+drop table departments;
+ 
